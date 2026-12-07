@@ -1,113 +1,120 @@
-# HPSC Aerospace Project: parallel Stokes-Brinkman solver
+# Fisher-Kolmogorov equation for neurodegenerative diseases
 
-A 3D solver for the unsteady incompressible Stokes-Brinkman equations, written in C++17 and parallelised with MPI and OpenMP. It was developed for the course *High Performance Scientific Computing for Aerospace* (Module A) at Politecnico di Milano.
+A C++ finite element solver that simulates how misfolded proteins spread through the brain, as in Alzheimer's and Parkinson's disease. It was written for the course *Numerical Methods for Partial Differential Equations* (Politecnico di Milano, A.Y. 2024/2025).
 
-The equations solved are
+**Authors:** Lorenzo Esposito, Francesco Grassi and Giorgio Venezia
 
-```
-du/dt - nu * Laplacian(u) + (nu/k) * u + grad(p) = f,     div(u) = 0
-```
+The model follows [Weickenmeier, Jucker, Goriely and Kuhl (2019)](https://doi.org/10.1016/j.jmps.2018.10.013). It combines the Fisher-Kolmogorov equation, which describes growth, with a diffusion term that spreads faster along the brain's nerve fibres than across them.
 
-with Dirichlet velocity conditions on the whole boundary, where `nu` is the viscosity and `k` the permeability.
+## What it does
 
-## What is in here
+- **3D solver** (`src/brain-nD`): runs on a brain mesh, written with [deal.II](https://www.dealii.org/) and MPI.
+- **1D solver** (`src/brain`): a simpler version for testing how the parameters behave.
+- Implicit time stepping, with Newton's method for the nonlinear part.
+- Two diffusion types in 3D: `radial` (the same in all directions) and `axonal` (faster along fibres).
 
-- **Direction-splitting scheme.** The method follows Guermond and Minev. Each time step solves a sequence of one-dimensional tridiagonal systems along x, y and z, using Crank-Nicolson in time. A rotational pressure correction can be switched on for a second-order pressure.
-- **Staggered (MAC) grid** with second-order treatment of the boundary conditions.
-- **Parallel tridiagonal solver based on the Schur complement.** The domain is split over a 3D grid of MPI processes. OpenMP threads work inside each process.
-- **Serial Thomas algorithm** as a reference for checking and timing.
-- **Built-in convergence study.** The program runs a manufactured solution on finer and finer grids and writes the velocity and pressure errors and the timings to files.
+The full derivation is in the [report](text/report/main.pdf). The [slides](text/slides/presentation.pdf) give a shorter overview.
+
+## Results
+
+Run time of the 3D problem on the test mesh, by number of MPI processes:
+
+| Processes | Total time (s) | Speed-up |
+|---|---|---|
+| 1 | 1411 | 1.0x |
+| 2 | 1025 | 1.4x |
+| 4 | 781 | 1.8x |
+| 8 | 699 | 2.0x |
+| 16 | 577 | 2.4x |
+
+Solving the system takes almost all of the time. Setup is fastest with 4 processes and gets slower after that, because the processes spend more time talking to each other. The report explains why.
 
 ## Requirements
 
-- A C++17 compiler (`g++`)
-- MPI (for example Open MPI) and OpenMP, if you want the parallel build
-- Python 3 with `numpy`, `matplotlib`, `pandas` and `seaborn`, only for the plotting scripts
-- On macOS, OpenMP needs Homebrew's `libomp` (`brew install libomp`)
+- A C++17 compiler and CMake 3.12 or newer
+- An MPI library
+- Boost 1.72 or newer
+- deal.II 9.3.1 or newer, built with MPI and Trilinos
+- Python 3 with `pandas`, `matplotlib` and `numpy` (only for the plot scripts)
 
-## Build and run
-
-Everything is done from the `project_module_a` folder.
-
-```bash
-cd project_module_a
-
-make                  # serial build
-make OMP=1            # OpenMP only
-make MPI=1 OMP=1      # MPI + OpenMP
-```
-
-Run the solver on 2 MPI processes with 4 OpenMP threads each:
+On the university cluster, load the modules first:
 
 ```bash
-OMP_NUM_THREADS=4 mpirun --bind-to none -n 2 ./bin/main_app
+module load gcc-glibc dealii
 ```
 
-Options of `main_app`:
-
-| Option | Meaning |
-| --- | --- |
-| `-i <file>` | Input file (default `Input/Input.in`) |
-| `--procs Px Py Pz` | Choose the 3D layout of the MPI processes |
-| `--no-omp-ref` | Skip the single-thread reference run used for the OpenMP speed-up |
-| `--vtk` | Also write the solution as VTK files, to open in ParaView |
-
-To run the whole set of MPI and OpenMP combinations used for the scaling study, use:
+## Build and run (3D)
 
 ```bash
-./run.sh
+cd src/brain-nD
+mkdir build && cd build
+cmake ..
+make
 ```
 
-### Automatic checks
+Get the mesh before running:
+
+1. Create the folder `src/brain-nD/mesh`.
+2. Download the [test mesh](https://www.dropbox.com/scl/fi/a3099q5ulovb4hbfvs08w/mesh.msh?rlkey=0s0f0gi62pr7h8dq897zris73&st=826vvc5o&dl=0) into it.
+3. Name it `brain_gm_wm.msh`, or change `mesh_file_name` in `src/params/parameters.prm`.
+
+> This is a test mesh. We are not allowed to share the original mesh from the authors of the article.
+
+Run from the `build` folder:
 
 ```bash
-make MPI=1 OMP=1 check CHECK_NP=8
+mpirun -np 4 ./main
 ```
 
-This runs a check of the tridiagonal solver and a manufactured-solution convergence test on 8 processes.
+Results are written as `.pvtu` files that you can open in [ParaView](https://www.paraview.org/). Run times are saved in `src/brain-nD/csv/`.
 
-## Input file
+## Parameters
 
-`Input/Input.in` sets the domain size, the number of grid points, the time step, the final time, the forcing terms, the exact solution and the physical parameters (`k`, `nu`). The forcing and the exact solution are written as plain formulas in `x`, `y`, `z` and `t`, which are compiled by `inc/Expression.hpp`.
+Edit `src/params/parameters.prm`. Values for the grey and white matter are written as `1:value,2:value`.
 
-There are also four optional entries at the end of the file:
+| Parameter | Meaning |
+|---|---|
+| `mesh_file_name` | Mesh file, relative to the `build` folder |
+| `degree` | Polynomial degree of the finite elements |
+| `T`, `deltat` | Total simulated time and time step |
+| `theta` | Time stepping scheme (1.0 is implicit Euler) |
+| `alpha` | Growth rate |
+| `d_ext` | Diffusion coefficient in all directions |
+| `d_axn` | Extra diffusion along nerve fibres |
+| `diffusion_type` | `radial` or `axonal` |
 
-- the initial time `t0`
-- the factor dividing `dt` at every run (`2` makes `dt` proportional to the grid spacing)
-- the factor multiplying `N` at every run (`1` gives a time-only study on a fixed grid)
-- `chi`, the rotational pressure correction (`0` is the standard scheme, `1` the rotational form)
-
-The pressure error is measured up to an additive constant, and against the pressure at `t - dt/2`, because the pressure lives half a step apart from the velocity in time.
-
-## Results and plots
-
-Output goes to the `OUTPUT` folder, mainly `Convergence_Analysis_MPI_<P>_OpenMP_<T>.dat` files.
+## Build and run (1D)
 
 ```bash
-python3 utils/plot.py OUTPUT/Convergence_Analysis_MPI_1_OpenMP_1.dat   # error against h or dt
-python3 utils/plot_speedup.py <speedup_file.csv>                       # speed-up and efficiency
+cd src/brain
+mkdir build && cd build
+cmake ..
+make
+mpirun -np 1 ./main-1D
 ```
 
-## Repository layout
+The 1D program runs several fixed test configurations, so its parameters are set in `src/brain/src/main-1D.cpp`.
 
+## Helper scripts
+
+In `src/scripts`:
+
+- `plots.py` makes the run-time graphs from a CSV file.
+- `unify_images.py` joins the 1D result images into one picture.
+- `from_inp_to_msh.py` converts an Abaqus `.inp` mesh to `.msh`.
+
+## Folder structure
+
+```text
+src/brain-nD   3D solver and run-time data
+src/brain      1D solver
+src/common     shared CMake settings
+src/params     parameter file
+src/scripts    Python helper scripts
+text/report    report (LaTeX source and PDF)
+text/slides    presentation
 ```
-project_module_a/
-  inc/        solver headers (solver, grid, MPI topology, tridiagonal and Schur solvers)
-  src/        main program and the Stokes-Brinkman solver
-  tests/      unit tests and timing programs for the solvers
-  utils/      plotting scripts (convergence, speed-up) and a ParaView filter
-  Input/      input file and boundary data
-  report/     final report (report_mod_1.pdf and its LaTeX source) and progress slides
-  Makefile
-  run.sh      scaling study over MPI processes and OpenMP threads
-```
 
-## References
+## Reference
 
-- F. Auteri, *Solving the momentum and pressure equations*, HPSC Module A lecture notes, Politecnico di Milano.
-- J.-L. Guermond and P. D. Minev, direction-splitting methods for the incompressible Navier-Stokes equations.
-- G. Martella, *Boundary Conditions Review*, HPSC course notes.
-
-## Authors
-
-A group project by students of the course. See the [Contributors](https://github.com/giovene44/HPSC_aerospace_project/graphs/contributors) page.
+J. Weickenmeier, M. Jucker, A. Goriely, E. Kuhl. *A physics-based model explains the prion-like features of neurodegeneration in Alzheimer's disease, Parkinson's disease, and amyotrophic lateral sclerosis.* Journal of the Mechanics and Physics of Solids 124 (2019) 264-281.
