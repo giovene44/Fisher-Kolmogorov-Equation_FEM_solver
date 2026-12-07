@@ -1,35 +1,40 @@
-# Build and compiled files
-**/build/
+# Build output
+project_module_a/bin/
+project_module_a/obj/
+project_module_a/build/
 *.o
-*.obj
-*.so
-*.a
-*.exe
-*.out
 
-# Meshes (the real one cannot be shared)
-**/mesh/*
-*.msh
-
-# Simulation output
-*.vtu
-*.pvtu
+# Results produced by running the solver
+project_module_a/OUTPUT/
+project_module_a/Output/
 *.vtk
+project_module_a/error_vs_N.dat
+project_module_a/error_vs_dt.dat
+project_module_a/log
+project_module_a/log_main
+project_module_a/log_test
+project_module_a/callgrind.out.*
+gmon.out
 
 # LaTeX build files
 *.aux
-*.bbl
-*.blg
-*.fdb_latexmk
-*.fls
 *.log
-*.nav
-*.snm
 *.toc
 *.out
+*.fls
+*.fdb_latexmk
 *.synctex.gz
+*.nav
+*.snm
+*.vrb
+*.bbl
+*.blg
 
-# Editor and system files
-.vscode/
-.DS_Store
+# Python
 __pycache__/
+*.pyc
+
+# Editors and operating system
+.DS_Store
+.vscode/
+.idea/
