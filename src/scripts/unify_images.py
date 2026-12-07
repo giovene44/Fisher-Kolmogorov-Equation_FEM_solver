@@ -34,4 +34,4 @@ for index, img in enumerate(imgs):
     new_img.paste(img, (col * max(widths), row * max(heights)))
 
 # Salva il risultato
-new_img.save(os.path.join("..", "..","EspositoGrassiVenezia" ,"text", "report", f"img/combined_1D.png"))
+new_img.save(os.path.join("..", "..", "text", "report", "img", "combined_1D.png"))
