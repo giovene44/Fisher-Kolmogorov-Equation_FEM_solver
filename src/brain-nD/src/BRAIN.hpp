@@ -72,7 +72,7 @@ public:
   class ExtracellularDiffusion : public Function<dim>
   {
   public:
-    ExtracellularDiffusion(const std::vector<double> &d_ext_) : d_ext(d_ext_) {};
+    ExtracellularDiffusion(const std::map<unsigned int, double> &d_ext_) : d_ext(d_ext_) {};
 
     // Evaluation.
     virtual double
@@ -80,15 +80,15 @@ public:
           const unsigned int component = 0) const override
     {
       if (component == 1)
-        return d_ext[1];
+        return d_ext.at(1);
       else if (component == 2)
-        return d_ext[2];
+        return d_ext.at(2);
       else
-        return d_ext[2];
+        return d_ext.at(2);
     }
 
   protected:
-    const std::vector<double> d_ext;
+    const std::map<unsigned int, double> d_ext;
   };
 
   /**
@@ -98,7 +98,7 @@ public:
   class AxonalTransport : public Function<dim>
   {
   public:
-    AxonalTransport(const std::vector<double> &d_axn_) : d_axn(d_axn_) {};
+    AxonalTransport(const std::map<unsigned int, double> &d_axn_) : d_axn(d_axn_) {};
 
     // Evaluation.
     virtual double
@@ -106,17 +106,17 @@ public:
           const unsigned int component = 0) const override
     {
       if (component == 1)
-        return d_axn[1];
+        return d_axn.at(1);
       else if (component == 2)
       {
-        return d_axn[2];
+        return d_axn.at(2);
       }
       else
-        return d_axn[2];
+        return d_axn.at(2);
     }
 
   protected:
-    const std::vector<double> d_axn;
+    const std::map<unsigned int, double> d_axn;
   };
 
   /**
@@ -127,7 +127,7 @@ public:
   class ReactionCoefficient : public Function<dim>
   {
   public:
-    ReactionCoefficient(const std::vector<double> &alpha_) : alpha(alpha_) {}
+    ReactionCoefficient(const std::map<unsigned int, double> &alpha_) : alpha(alpha_) {}
 
     // Evaluation
     virtual double
@@ -135,17 +135,17 @@ public:
           const unsigned int component = 0) const override
     {
       if (component == 1)
-        return alpha[1];
+        return alpha.at(1);
       else if (component == 2)
       {
-        return alpha[2];
+        return alpha.at(2);
       }
       else
-        return alpha[2];
+        return alpha.at(2);
     }
 
   protected:
-    const std::vector<double> alpha;
+    const std::map<unsigned int, double> alpha;
   };
 
   // Function for the forcing term.
@@ -387,9 +387,9 @@ protected:
   const double T;
 
   // Physical parameters
-  std::vector<double> const d_ext;
-  std::vector<double> const d_axn;
-  std::vector<double> const alpha;
+  std::map<unsigned int, double> const d_ext;
+  std::map<unsigned int, double> const d_axn;
+  std::map<unsigned int, double> const alpha;
 
   ExtracellularDiffusion d_ext_func;
   AxonalTransport d_axn_func;

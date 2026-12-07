@@ -25,14 +25,14 @@ int main(int argc, char *argv[])
   // default values
   {
   ParameterHandler prm;
-  prm.declare_entry("mesh_file_name", "../../mesh/mesh.msh");
+  prm.declare_entry("mesh_file_name", "../mesh/brain_gm_wm.msh");
   prm.declare_entry("degree", "1", Patterns::Integer());
-  prm.declare_entry("T", "40.0",Patterns::Double());
-  prm.declare_entry("deltat", "0.333333333",Patterns::Double());
+  prm.declare_entry("T", "20.0",Patterns::Double());
+  prm.declare_entry("deltat", "0.1",Patterns::Double());
   prm.declare_entry("theta", "1.0",Patterns::Double());
   prm.declare_entry("alpha", "1:0.3,2:0.6");
-  prm.declare_entry("d_ext", "1:6.0,2:6.0");
-  prm.declare_entry("d_axn", "1:3.0,2:3.0");
+  prm.declare_entry("d_ext", "1:1.5,2:1.5");
+  prm.declare_entry("d_axn", "1:0.0,2:3.0");
   prm.declare_entry("diffusion_type", "radial");
 
 
@@ -106,6 +106,31 @@ int main(int argc, char *argv[])
     prm.get("diffusion_type")
   };
 
+  if(mpi_rank==0){
+    std::cout << "Parameters:" << std::endl;
+    std::cout << "Mesh file name: " << p.mesh_file_name << std::endl;
+    std::cout << "Degree: " << p.degree << std::endl;
+    std::cout << "Total time T: " << p.T << std::endl;
+    std::cout << "Time step deltat: " << p.deltat << std::endl;
+    std::cout << "Theta: " << p.theta << std::endl;
+    std::cout << "Alpha: ";
+    for (const auto& [key, value] : p.alpha) {
+      std::cout << key << ":" << value << " ";
+    }
+    std::cout << std::endl;
+    std::cout << "d_ext: ";
+    for (const auto& [key, value] : p.d_ext) {
+      std::cout << key << ":" << value << " ";
+    }
+    std::cout << std::endl;
+    std::cout << "d_axn: ";
+    for (const auto& [key, value] : p.d_axn) {
+      std::cout << key << ":" << value << " ";
+    }
+    std::cout << std::endl;
+    std::cout << "Diffusion type: " << p.diffusion << std::endl;
+    std::cout << "----------------------------------------" << std::endl;
+  }
 
   // Create the Brain object with the parameters.
     Brain problem(p);
@@ -127,21 +152,21 @@ int main(int argc, char *argv[])
       {
         setup_time_file << "n,time,alpha grey, alpha white" << std::endl;
       }
-      setup_time_file << mpi_size << "," << setup_time <<","<< p.alpha[1] <<","<<p.alpha[2] << std::endl;
+      setup_time_file << mpi_size << "," << setup_time <<","<< p.alpha.at(1) <<","<<p.alpha.at(2) << std::endl;
 
       std::ofstream solve_time_file("../csv/solve_time.csv", mode);
       if (solve_time_file.tellp() == 0)
       {
         solve_time_file << "n,time,alpha grey, alpha white" << std::endl;
       } 
-      solve_time_file << mpi_size << "," << solve_time << "," << p.alpha[1] << "," << p.alpha[2] << std::endl;
+      solve_time_file << mpi_size << "," << solve_time << "," << p.alpha.at(1) << "," << p.alpha.at(2) << std::endl;
 
       std::ofstream total_time_file("../csv/total_time.csv", mode);
       if (total_time_file.tellp() == 0)
       {
         total_time_file << "n,time,alpha grey, alpha white" << std::endl;
       }
-      total_time_file << mpi_size << "," << total_time << "," << p.alpha[0] << "," << p.alpha[1] << std::endl;
+      total_time_file << mpi_size << "," << total_time << "," << p.alpha.at(1) << "," << p.alpha.at(2) << std::endl;
 
       std::cout << "Total time: " << total_time << " seconds." << std::endl;
       std::cout << "Setup time: " << setup_time << " seconds." << std::endl;

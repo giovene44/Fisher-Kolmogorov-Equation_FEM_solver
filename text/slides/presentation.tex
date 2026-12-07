@@ -1,0 +1,84 @@
+
+\documentclass{beamer}
+\usepackage[utf8]{inputenc}
+\usetheme{Madrid}
+\title{Fisher-Kolmogorov Equation for Neurodegenerative Diseases}
+\author{Lorenzo Esposito, Francesco Grassi, Giorgio Venezia}
+\date{September 5, 2025}
+
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}{Outline}
+\tableofcontents
+\end{frame}
+
+\section{Introduction}
+\begin{frame}{Introduction}
+\begin{itemize}
+    \item Neurodegenerative diseases: Alzheimer’s, Parkinson’s, ALS
+    \item Misfolded proteins propagate via prion-like mechanisms
+    \item Modeled as reaction-diffusion systems
+    \item Focus: Fisher-Kolmogorov equation for protein spread
+\end{itemize}
+\end{frame}
+
+\section{Problem Model Definition}
+\begin{frame}{Mathematical Model}
+\begin{itemize}
+    \item PDE: $\partial_t c - \nabla \cdot (D \nabla c) - \alpha c(1-c) = 0$
+    \item Boundary: Neumann, $D \nabla c \cdot \mathbf{n} = 0$
+    \item Initial condition: $c(0)=c_0$
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Weak Formulation and Discretization}
+\begin{itemize}
+    \item Weak form derived via integration by parts
+    \item Time discretization: Backward Euler (unconditionally stable)
+    \item Linearization via Fréchet derivative + Newton’s method
+    \item Spatial discretization: Finite Element Method (FEM)
+\end{itemize}
+\end{frame}
+
+\section{Setup and Computation}
+\begin{frame}{Implementation}
+\begin{itemize}
+    \item 1D: Proof of concept
+    \item 3D: Realistic brain mesh, parallelized computation (MPI, Trilinos)
+    \item Diffusion: Isotropic and anisotropic components
+    \item GMRES + Preconditioners for linear solves
+\end{itemize}
+\end{frame}
+
+\section{Performance Evaluation}
+\begin{frame}{Performance}
+\begin{itemize}
+    \item Setup time decreases until 4 processes, then increases
+    \item Solve time scales but saturates at $\sim$4 processes
+    \item Stability and convergence analyzed via Lax-Milgram theorem
+    \item Key condition: $\frac{1}{\Delta t} > \|\alpha(1-2c)\|_\infty$
+\end{itemize}
+\end{frame}
+
+\section{Conclusion}
+\begin{frame}{Conclusion}
+\begin{itemize}
+    \item Validated Fisher-Kolmogorov modeling of prion-like spread
+    \item FEM + Newton method effective for nonlinear PDE
+    \item Future work:
+    \begin{itemize}
+        \item Patient-specific models
+        \item Inverse parameter estimation
+        \item Adaptive mesh refinement
+    \end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{References}
+\small
+[1] J. Weickenmeier et al., \emph{Journal of the Mechanics and Physics of Solids}, 2019.
+\end{frame}
+
+\end{document}

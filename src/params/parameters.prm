@@ -1,7 +1,7 @@
 # Parameter for Brain-nD
 
 # Mesh file settings
-set mesh_file_name = ../../mesh/brain_gm_wm.msh
+set mesh_file_name = ../mesh/brain_gm_wm.msh
 
 # Degree
 set degree = 1
@@ -16,13 +16,13 @@ set deltat = 0.1
 set theta = 1.0
 
 # Alpha param
-set alpha = 0.3,0.6
+set alpha = 1:0.3,2:0.6
 
 # Ext diffusion coefficients
-set d_ext = 1.5,1.5
+set d_ext = 1:1.5,2:1.5
 
 # Axn diffusion coefficients
-set d_axn = 0.0,3.0
+set d_axn = 1:0.0,2:3.0
 
 # Type of diffusion
-set diffusion_type = radial
+set diffusion_type = axonal

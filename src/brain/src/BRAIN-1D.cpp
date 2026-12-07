@@ -11,7 +11,7 @@ Brain1D::setup()
           << std::endl;
 
     // Write the mesh to file.
-    const std::string mesh_file_name = "../../mesh/mesh-" + std::to_string(N + 1) + ".vtk";
+    const std::string mesh_file_name = "../mesh/mesh-" + std::to_string(N + 1) + ".vtk";
     GridOut grid_out;
     std::ofstream grid_out_file(mesh_file_name);
     grid_out.write_vtk(mesh, grid_out_file);
