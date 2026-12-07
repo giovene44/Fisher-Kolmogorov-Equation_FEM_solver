@@ -1,52 +1,35 @@
-## C++ #########################################################################
-
-# Prerequisites
-*.d
-
-# Compiled Object files
-*.slo
-*.lo
+# Build and compiled files
+**/build/
 *.o
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
 *.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
 *.a
-*.lib
-
-# Executables
 *.exe
 *.out
-*.app
 
-
-**/build/
-**/*.msh
-
+# Meshes (the real one cannot be shared)
 **/mesh/*
-EspositoGrassiVenezia/brain/build
-EspositoGrassiVenezia/brain-nD/build
+*.msh
 
-EspositoGrassiVenezia/text/report/*
+# Simulation output
+*.vtu
+*.pvtu
+*.vtk
 
-!EspositoGrassiVenezia/text/report/main.pdf
-!EspositoGrassiVenezia/text/report/main.txt
-!EspositoGrassiVenezia/text/report/preamble.txt
-.vscode/settings.json
-src/EspositoGrassiVenezia/scripts/create_plot.bat
-src/EspositoGrassiVenezia/text/report/main.synctex.gz
-src/EspositoGrassiVenezia/text/slides/
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.snm
+*.toc
+*.out
+*.synctex.gz
+
+# Editor and system files
+.vscode/
+.DS_Store
+__pycache__/
